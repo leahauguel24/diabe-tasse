@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Diabé-Tasse</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #04010f;
+    --bg-mid: #0d0630;
+    --purple-dark: #1a0a4a;
+    --purple-core: #5b2dcc;
+    --purple-bright: #8b5cf6;
+    --purple-neon: #b47dff;
+    --accent-cyan: #4fc3f7;
+    --accent-pink: #e040fb;
+    --glass: rgba(91, 45, 204, 0.15);
+    --glass-border: rgba(180, 125, 255, 0.3);
+    --text-primary: #f0e8ff;
+    --text-muted: rgba(240, 232, 255, 0.55);
+    --success: #00e5a0;
+    --warning: #ffcc02;
+    --danger: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(91,45,204,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 35% at 80% 80%, rgba(139,92,246,0.25) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 60% 30%, rgba(79,195,247,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Network lines background */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(180,125,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180,125,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .phone-shell {
+    position: relative;
+    width: 390px;
+    min-height: 844px;
+    background: linear-gradient(160deg, #0d0630 0%, #04010f 100%);
+    border-radius: 48px;
+    border: 2px solid var(--glass-border);
+    overflow: hidden;
+    box-shadow:
+      0 0 60px rgba(91,45,204,0.5),
+      0 0 120px rgba(91,45,204,0.2),
+      inset 0 0 40px rgba(91,45,204,0.05);
+    z-index: 1;
+  }
+
+  /* Notch */
+  .notch {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 34px;
+    background: #04010f;
+    border-radius: 0 0 20px 20px;
+    z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+  }
+  .notch-dot { width: 10px; height: 10px; border-radius: 50%; background: #1a0a4a; border: 1px solid #3a1a6a; }
+
+  /* Corner decorations */
+  .corner { position: absolute; width: 20px; height: 20px; border-color: var(--purple-bright); border-style: solid; opacity: 0.6; }
+  .corner-tl { top: 50px; left: 20px; border-width: 2px 0 0 2px; }
+  .corner-tr { top: 50px; right: 20px; border-width: 2px 2px 0 0; }
+  .corner-bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+  .corner-br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+
+  /* Scrollable content */
+  .app-content {
+    padding-top: 50px;
+    padding-bottom: 90px;
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .app-content::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .app-header {
+    padding: 20px 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .app-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--purple-neon), var(--accent-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .app-logo span {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 4px;
+    opacity: 0.7;
+    -webkit-text-fill-color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .status-icons { display: flex; gap: 12px; align-items: center; }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .wifi-icon { font-size: 14px; opacity: 0.7; }
+  .battery-mini {
+    font-size: 9px;
+    font-family: 'Orbitron', monospace;
+    color: var(--success);
+    border: 1px solid var(--success);
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+
+  /* Welcome */
+  .welcome-bar {
+    padding: 16px 24px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .welcome-text { font-size: 13px; color: var(--text-muted); letter-spacing: 1px; }
+  .welcome-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-core), var(--accent-pink));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    border: 2px solid var(--purple-neon);
+    box-shadow: 0 0 12px rgba(180,125,255,0.4);
+  }
+
+  /* Sections */
+  .section { padding: 12px 20px; }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--purple-neon);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--glass-border), transparent);
+  }
+
+  /* Glass card */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(180,125,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .glass-card:hover {
+    border-color: var(--purple-bright);
+    box-shadow: 0 0 20px rgba(91,45,204,0.3);
+    transform: translateY(-1px);
+  }
+
+  /* Big metrics grid */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .metric-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .metric-card:hover {
+    border-color: var(--purple-bright);
+    transform: scale(1.02);
+  }
+  .metric-card.wide { grid-column: 1 / -1; }
+  .metric-icon { font-size: 22px; margin-bottom: 6px; }
+  .metric-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .metric-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .metric-unit {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .metric-status {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 6px;
+    display: inline-block;
+    letter-spacing: 1px;
+  }
+  .status-ok { background: rgba(0,229,160,0.15); color: var(--success); border: 1px solid rgba(0,229,160,0.3); }
+  .status-warn { background: rgba(255,204,2,0.15); color: var(--warning); border: 1px solid rgba(255,204,2,0.3); }
+  .status-alert { background: rgba(255,77,109,0.15); color: var(--danger); border: 1px solid rgba(255,77,109,0.3); }
+
+  .glucose-value { color: var(--success); }
+  .temp-value { color: var(--accent-cyan); }
+  .heat-value { color: #ff9d4d; }
+
+  /* Glucose ring */
+  .glucose-ring-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+  }
+  .ring-container { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(180,125,255,0.15); stroke-width: 6; }
+  .ring-progress {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 226;
+    stroke-dashoffset: 60;
+    transition: stroke-dashoffset 1s ease;
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--success);
+    line-height: 1;
+  }
+  .ring-unit { font-size: 8px; color: var(--text-muted); }
+  .glucose-info { flex: 1; }
+  .glucose-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .glucose-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+  .glucose-trend { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .trend-arrow { font-size: 14px; color: var(--success); }
+  .trend-text { font-size: 10px; color: var(--text-muted); }
+
+  /* Chauffage control */
+  .heat-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .heat-icon-big {
+    font-size: 32px;
+    filter: drop-shadow(0 0 8px rgba(255,157,77,0.6));
+  }
+  .heat-info { flex: 1; }
+  .heat-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .temp-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: #ff9d4d;
+    line-height: 1;
+  }
+  .temp-display span { font-size: 14px; color: var(--text-muted); }
+  .heat-slider-wrap { margin-top: 8px; }
+  .heat-slider {
+    width: 100%;
+    height: 4px;
+    -webkit-appearance: none;
+    background: linear-gradient(to right, var(--purple-core) 0%, #ff9d4d 65%, #ff4d6d 100%);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  .heat-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #ff9d4d;
+    border: 2px solid white;
+    box-shadow: 0 0 10px rgba(255,157,77,0.6);
+    cursor: pointer;
+  }
+  .temp-range { display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 4px; letter-spacing: 1px; }
+  .heat-toggle {
+    width: 50px; height: 26px;
+    background: var(--purple-core);
+    border-radius: 13px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    outline: none;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(91,45,204,0.5);
+  }
+  .heat-toggle.on {
+    background: linear-gradient(135deg, #ff6a00, #ff9d4d);
+    box-shadow: 0 0 15px rgba(255,157,77,0.5);
+  }
+  .heat-toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: all 0.3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .heat-toggle.on::after { left: 27px; }
+
+  /* Battery */
+  .battery-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+  .battery-icon-wrap { position: relative; }
+  .battery-body {
+    width: 42px; height: 22px;
+    border: 2px solid var(--glass-border);
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .battery-body::after {
+    content: '';
+    position: absolute;
+    right: -6px; top: 50%;
+    transform: translateY(-50%);
+    width: 4px; height: 10px;
+    background: var(--glass-border);
+    border-radius: 0 2px 2px 0;
+  }
+  .battery-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--success), #00ff88);
+    border-radius: 3px;
+    transition: width 1s ease;
+    box-shadow: 0 0 8px rgba(0,229,160,0.5);
+  }
+  .batt-percent {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    color: var(--success);
+    text-align: center;
+    margin-top: 4px;
+  }
+  .battery-info { flex: 1; }
+  .battery-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .battery-sub { font-size: 11px; color: var(--text-muted); }
+  .battery-time {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--success);
+  }
+
+  /* Mini chart */
+  .chart-wrap {
+    padding: 4px 0 0;
+  }
+  .chart-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .chart-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .chart-period {
+    font-size: 9px;
+    color: var(--purple-neon);
+    letter-spacing: 1px;
+    border: 1px solid var(--glass-border);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .mini-chart {
+    height: 60px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .bar {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    transition: all 0.5s ease;
+    cursor: pointer;
+  }
+  .bar:hover { filter: brightness(1.3); }
+  .bar.glucose-bar { background: linear-gradient(to top, rgba(0,229,160,0.2), rgba(0,229,160,0.7)); }
+  .bar.high { background: linear-gradient(to top, rgba(255,77,109,0.2), rgba(255,77,109,0.7)); }
+  .bar.ok { background: linear-gradient(to top, rgba(0,229,160,0.2), rgba(0,229,160,0.7)); }
+  .chart-labels { display: flex; gap: 4px; margin-top: 4px; }
+  .chart-label { flex: 1; text-align: center; font-size: 8px; color: var(--text-muted); }
+
+  /* Alerts */
+  .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .alert-item:hover { border-color: var(--purple-bright); transform: translateX(3px); }
+  .alert-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .alert-dot.on { background: var(--success); box-shadow: 0 0 8px var(--success); }
+  .alert-dot.off { background: rgba(180,125,255,0.3); }
+  .alert-info { flex: 1; }
+  .alert-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .alert-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .toggle-mini {
+    width: 36px; height: 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle-mini.on { background: var(--success); box-shadow: 0 0 8px rgba(0,229,160,0.4); }
+  .toggle-mini.off { background: rgba(180,125,255,0.2); }
+  .toggle-mini::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    transition: all 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .toggle-mini.on::after { left: 19px; }
+  .toggle-mini.off::after { left: 3px; }
+
+  /* Connectivity */
+  .connect-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .connect-item {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .connect-item.active {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px rgba(79,195,247,0.2);
+  }
+  .connect-item:hover { transform: scale(1.03); }
+  .connect-icon { font-size: 20px; margin-bottom: 6px; }
+  .connect-label { font-size: 10px; letter-spacing: 1px; color: var(--text-muted); }
+  .connect-status { font-size: 9px; margin-top: 4px; }
+  .connect-status.on { color: var(--accent-cyan); }
+  .connect-status.off { color: var(--text-muted); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: rgba(13, 6, 48, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px 10px;
+    z-index: 10;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+  }
+  .nav-item.active {
+    background: var(--glass);
+    color: var(--purple-neon);
+    border: 1px solid var(--glass-border);
+  }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; font-family: 'Orbitron', monospace; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .glass-card, .metric-card, .alert-item, .connect-item { animation: fadeIn 0.5s ease both; }
+  .metric-card:nth-child(1) { animation-delay: 0.05s; }
+  .metric-card:nth-child(2) { animation-delay: 0.1s; }
+  .metric-card:nth-child(3) { animation-delay: 0.15s; }
+
+  /* Neon line decoration */
+  .neon-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--purple-bright), transparent);
+    margin: 4px 0;
+    opacity: 0.4;
+  }
+
+  /* Page views */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Stats page */
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(180,125,255,0.1); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-key { font-size: 11px; color: var(--text-muted); }
+  .stat-val { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--text-primary); font-weight: 700; }
+
+  /* Settings page */
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .setting-info {}
+  .setting-name { font-size: 12px; font-weight: 600; }
+  .setting-desc { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .setting-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: var(--purple-neon);
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="notch">
+    <div class="notch-dot"></div>
+    <div class="notch-dot"></div>
+  </div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <div class="app-content">
+
+    <!-- PAGE ACCUEIL -->
+    <div class="page active" id="page-home">
+      <div class="app-header">
+        <div class="app-logo">
+          Diabé-Tasse
+          <span>TASSE CONNECTÉE</span>
+        </div>
+        <div class="status-icons">
+          <div class="status-dot"></div>
+          <span class="wifi-icon">📶</span>
+          <div class="battery-mini">87%</div>
+        </div>
+      </div>
+
+      <div class="welcome-bar">
+        <div>
+          <div class="welcome-text">Bonjour,</div>
+          <div class="welcome-name">Utilisateur</div>
+        </div>
+        <div class="avatar">☕</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Mesures en direct</div>
+
+        <!-- Glucose ring card -->
+        <div class="glass-card glucose-ring-card" style="margin-bottom:10px;">
+          <svg xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00e5a0"/>
+                <stop offset="100%" stop-color="#4fc3f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-container">
+            <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+              <defs>
+                <linearGradient id="rg2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00e5a0"/>
+                  <stop offset="100%" stop-color="#4fc3f7"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="40" cy="40" r="36"/>
+              <circle class="ring-progress" cx="40" cy="40" r="36" stroke="url(#rg2)"/>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-val">5.4</div>
+              <div class="ring-unit">mmol/L</div>
+            </div>
+          </div>
+          <div class="glucose-info">
+            <div class="glucose-title">Taux de glucose</div>
+            <div class="glucose-desc">Niveau normal. Dernière mesure il y a 2 min.</div>
+            <div class="glucose-trend">
+              <span class="trend-arrow">↗</span>
+              <span class="trend-text">Légère hausse — surveiller</span>
+            </div>
+            <div class="metric-status status-ok" style="margin-top:8px;">✓ NORMAL</div>
+          </div>
+        </div>
+
+        <!-- Metrics grid -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">🌡️</div>
+            <div class="metric-label">Temp. boisson</div>
+            <div class="metric-value temp-value">68°</div>
+            <div class="metric-unit">Celsius</div>
+            <div class="metric-status status-ok">IDÉAL</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🔋</div>
+            <div class="metric-label">Batterie</div>
+            <div class="metric-value" style="color:#00e5a0;">87%</div>
+            <div class="metric-unit">~6h restantes</div>
+            <div class="metric-status status-ok">OK</div>
+          </div>
+          <div class="metric-card wide">
+            <div class="metric-icon" style="font-size:18px;display:inline;">📡</div>
+            <span class="metric-label" style="display:inline;margin-left:6px;">Connexion</span>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;">
+              <div style="text-align:center;">
+                <div style="font-size:18px;">📶</div>
+                <div style="font-size:10px;color:#4fc3f7;margin-top:2px;">Wi-Fi</div>
+                <div style="font-size:9px;color:var(--text-muted);">Connecté</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:18px;">🔵</div>
+                <div style="font-size:10px;color:#4fc3f7;margin-top:2px;">Bluetooth</div>
+                <div style="font-size:9px;color:var(--text-muted);">Actif</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:18px;">🟢</div>
+                <div style="font-size:10px;color:var(--success);margin-top:2px;">ESP32</div>
+                <div style="font-size:9px;color:var(--text-muted);">En ligne</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chauffage -->
+      <div class="section">
+        <div class="section-title">Contrôle chauffage</div>
+        <div class="glass-card" style="padding:0;">
+          <div class="heat-control">
+            <div class="heat-icon-big">🔥</div>
+            <div class="heat-info">
+              <div class="heat-title">Plaque PTC</div>
+              <div class="temp-display">68° <span>/ cible 70°</span></div>
+              <div class="heat-slider-wrap">
+                <input type="range" class="heat-slider" id="tempSlider" min="40" max="90" value="70" oninput="updateTemp(this.value)">
+                <div class="temp-range"><span>40°C</span><span>90°C</span></div>
+              </div>
+            </div>
+            <button class="heat-toggle on" id="heatToggle" onclick="toggleHeat()"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique glucose -->
+      <div class="section">
+        <div class="section-title">Historique du jour</div>
+        <div class="glass-card">
+          <div class="chart-wrap">
+            <div class="chart-title-row">
+              <div class="chart-title">Glucose (mmol/L)</div>
+              <div class="chart-period">AUJOURD'HUI</div>
+            </div>
+            <div class="mini-chart">
+              <div class="bar ok" style="height:45%;"></div>
+              <div class="bar ok" style="height:52%;"></div>
+              <div class="bar ok" style="height:48%;"></div>
+              <div class="bar high" style="height:78%;"></div>
+              <div class="bar high" style="height:85%;"></div>
+              <div class="bar ok" style="height:60%;"></div>
+              <div class="bar ok" style="height:55%;"></div>
+              <div class="bar ok" style="height:50%;"></div>
+              <div class="bar ok" style="height:54%;"></div>
+              <div class="bar ok" style="height:58%;"></div>
+              <div class="bar ok" style="height:57%;"></div>
+              <div class="bar ok" style="height:54%;"></div>
+            </div>
+            <div class="chart-labels">
+              <div class="chart-label">7h</div>
+              <div class="chart-label">8h</div>
+              <div class="chart-label">9h</div>
+              <div class="chart-label">10h</div>
+              <div class="chart-label">11h</div>
+              <div class="chart-label">12h</div>
+              <div class="chart-label">13h</div>
+              <div class="chart-label">14h</div>
+              <div class="chart-label">15h</div>
+              <div class="chart-label">16h</div>
+              <div class="chart-label">17h</div>
+              <div class="chart-label">18h</div>
+            </div>
+          </div>
+          <div class="neon-divider" style="margin:12px 0 8px;"></div>
+          <div style="display:flex;gap:12px;">
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-muted);">
+              <div style="width:10px;height:10px;border-radius:2px;background:rgba(0,229,160,0.6);"></div> Normal
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-muted);">
+              <div style="width:10px;height:10px;border-radius:2px;background:rgba(255,77,109,0.6);"></div> Élevé
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE ALERTES -->
+    <div class="page" id="page-alerts">
+      <div class="app-header">
+        <div class="app-logo">Alertes<span>PERSONNALISÉES</span></div>
+      </div>
+      <div class="section" style="margin-top:8px;">
+        <div class="section-title">Alertes actives</div>
+
+        <div class="alert-item">
+          <div class="alert-dot on"></div>
+          <div class="alert-info">
+            <div class="alert-name">🍬 Glucose élevé</div>
+            <div class="alert-sub">Alerte si &gt; 7.0 mmol/L</div>
+          </div>
+          <button class="toggle-mini on" onclick="toggleAlert(this)"></button>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot on"></div>
+          <div class="alert-info">
+            <div class="alert-name">🍬 Glucose bas</div>
+            <div class="alert-sub">Alerte si &lt; 3.5 mmol/L</div>
+          </div>
+          <button class="toggle-mini on" onclick="toggleAlert(this)"></button>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot on"></div>
+          <div class="alert-info">
+            <div class="alert-name">🌡️ Boisson trop chaude</div>
+            <div class="alert-sub">Alerte si &gt; 85°C</div>
+          </div>
+          <button class="toggle-mini on" onclick="toggleAlert(this)"></button>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot off"></div>
+          <div class="alert-info">
+            <div class="alert-name">🌡️ Boisson froide</div>
+            <div class="alert-sub">Alerte si &lt; 45°C</div>
+          </div>
+          <button class="toggle-mini off" onclick="toggleAlert(this)"></button>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot on"></div>
+          <div class="alert-info">
+            <div class="alert-name">🔋 Batterie faible</div>
+            <div class="alert-sub">Alerte si &lt; 20%</div>
+          </div>
+          <button class="toggle-mini on" onclick="toggleAlert(this)"></button>
+        </div>
+        <div class="alert-item">
+          <div class="alert-dot off"></div>
+          <div class="alert-info">
+            <div class="alert-name">📊 Rapport quotidien</div>
+            <div class="alert-sub">Résumé à 20h00 chaque soir</div>
+          </div>
+          <button class="toggle-mini off" onclick="toggleAlert(this)"></button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Historique alertes</div>
+        <div class="glass-card">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div style="font-size:18px;">⚠️</div>
+              <div>
+                <div style="font-size:11px;font-weight:600;color:var(--warning);">Glucose élevé détecté</div>
+                <div style="font-size:10px;color:var(--text-muted);">Aujourd'hui à 10h32 — 7.8 mmol/L</div>
+              </div>
+            </div>
+            <div class="neon-divider"></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div style="font-size:18px;">✅</div>
+              <div>
+                <div style="font-size:11px;font-weight:600;color:var(--success);">Retour à la normale</div>
+                <div style="font-size:10px;color:var(--text-muted);">Aujourd'hui à 11h15 — 5.6 mmol/L</div>
+              </div>
+            </div>
+            <div class="neon-divider"></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div style="font-size:18px;">🔋</div>
+              <div>
+                <div style="font-size:11px;font-weight:600;color:var(--accent-cyan);">Rechargement recommandé</div>
+                <div style="font-size:10px;color:var(--text-muted);">Hier à 19h48 — 18%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE STATISTIQUES -->
+    <div class="page" id="page-stats">
+      <div class="app-header">
+        <div class="app-logo">Statistiques<span>CONSOMMATION</span></div>
+      </div>
+      <div class="section" style="margin-top:8px;">
+        <div class="section-title">Résumé de la semaine</div>
+        <div class="glass-card">
+          <div class="stat-row">
+            <div class="stat-key">Glucose moyen</div>
+            <div class="stat-val" style="color:var(--success);">5.6 mmol/L</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Pics élevés</div>
+            <div class="stat-val" style="color:var(--warning);">3 épisodes</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Temp. boisson moy.</div>
+            <div class="stat-val" style="color:#ff9d4d;">67°C</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Tasses ce mois</div>
+            <div class="stat-val">47 ☕</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Temps en zone normale</div>
+            <div class="stat-val" style="color:var(--success);">82%</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:16px;">Consommation par jour</div>
+        <div class="glass-card">
+          <div class="mini-chart" style="height:80px;gap:6px;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:60%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:80%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:50%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:90%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:70%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:40%;border-radius:3px 3px 0 0;"></div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+              <div class="bar glucose-bar" style="width:100%;height:65%;border-radius:3px 3px 0 0;"></div>
+            </div>
+          </div>
+          <div class="chart-labels">
+            <div class="chart-label">Lun</div>
+            <div class="chart-label">Mar</div>
+            <div class="chart-label">Mer</div>
+            <div class="chart-label">Jeu</div>
+            <div class="chart-label">Ven</div>
+            <div class="chart-label">Sam</div>
+            <div class="chart-label">Dim</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE RÉGLAGES -->
+    <div class="page" id="page-settings">
+      <div class="app-header">
+        <div class="app-logo">Réglages<span>CONFIGURATION</span></div>
+      </div>
+      <div class="section" style="margin-top:8px;">
+        <div class="section-title">Température cible</div>
+        <div class="glass-card">
+          <div class="heat-control" style="padding:0;">
+            <div class="heat-icon-big" style="font-size:24px;">🌡️</div>
+            <div class="heat-info">
+              <div class="heat-title">Température idéale</div>
+              <div class="temp-display" id="settingTemp">70° <span>Celsius</span></div>
+              <input type="range" class="heat-slider" min="40" max="90" value="70" style="margin-top:8px;" oninput="document.getElementById('settingTemp').innerHTML=this.value+'° <span>Celsius</span>'">
+              <div class="temp-range"><span>40°C</span><span>90°C</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:16px;">Paramètres glucose</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Seuil haut</div>
+            <div class="setting-desc">Alerte si glucose dépasse</div>
+          </div>
+          <div class="setting-val">7.0 mmol/L</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Seuil bas</div>
+            <div class="setting-desc">Alerte si glucose descend sous</div>
+          </div>
+          <div class="setting-val">3.5 mmol/L</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">Fréquence mesure</div>
+            <div class="setting-desc">Capteur TDS / DS18B20</div>
+          </div>
+          <div class="setting-val">Toutes 2 min</div>
+        </div>
+
+        <div class="section-title" style="margin-top:16px;">Connectivité</div>
+        <div class="connect-row">
+          <div class="connect-item active">
+            <div class="connect-icon">📶</div>
+            <div class="connect-label">Wi-Fi</div>
+            <div class="connect-status on">● Connecté</div>
+          </div>
+          <div class="connect-item active">
+            <div class="connect-icon">🔵</div>
+            <div class="connect-label">Bluetooth</div>
+            <div class="connect-status on">● Actif</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:16px;">À propos</div>
+        <div class="glass-card">
+          <div class="stat-row">
+            <div class="stat-key">Version app</div>
+            <div class="stat-val">v1.0</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Microcontrôleur</div>
+            <div class="stat-val">ESP32</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Capteur glucose</div>
+            <div class="stat-val">TDS</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Capteur temp.</div>
+            <div class="stat-val">DS18B20</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-key">Chauffage</div>
+            <div class="stat-val">PTC + MOSFET</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end app-content -->
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('home', this)">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">Accueil</div>
+    </button>
+    <button class="nav-item" onclick="showPage('alerts', this)">
+      <div class="nav-icon">🔔</div>
+      <div class="nav-label">Alertes</div>
+    </button>
+    <button class="nav-item" onclick="showPage('stats', this)">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Stats</div>
+    </button>
+    <button class="nav-item" onclick="showPage('settings', this)">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Réglages</div>
+    </button>
+  </div>
+
+</div><!-- end phone-shell -->
+
+<script>
+  function showPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    btn.classList.add('active');
+    document.querySelector('.app-content').scrollTop = 0;
+  }
+
+  let heatOn = true;
+  function toggleHeat() {
+    heatOn = !heatOn;
+    document.getElementById('heatToggle').classList.toggle('on', heatOn);
+    document.getElementById('heatToggle').classList.toggle('off', !heatOn);
+  }
+
+  function updateTemp(val) {
+    document.querySelector('.temp-display').innerHTML = val + '° <span>/ cible ' + val + '°</span>';
+  }
+
+  function toggleAlert(btn) {
+    const isOn = btn.classList.contains('on');
+    btn.classList.toggle('on', !isOn);
+    btn.classList.toggle('off', isOn);
+    const dot = btn.closest('.alert-item').querySelector('.alert-dot');
+    dot.classList.toggle('on', !isOn);
+    dot.classList.toggle('off', isOn);
+  }
+
+  // Animate glucose ring on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelector('.ring-progress').style.strokeDashoffset = '60';
+    }, 300);
+  });
+
+  // Simulate live glucose update
+  setInterval(() => {
+    const val = (5.0 + Math.random() * 1.2).toFixed(1);
+    const ringVal = document.querySelector('.ring-val');
+    if (ringVal) ringVal.textContent = val;
+  }, 5000);
+</script>
+</body>
+</html>
